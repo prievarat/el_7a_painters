@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Classroom Art Lab — Draw + 10 Style Filters</title>
+  <style>
+    :root{
+      /* Warm, friendly classroom UI */
+      --primary-300:#F9C97A; --primary-500:#F4A329; --primary-700:#B45309;
+      --secondary-300:#7EDAD6; --secondary-500:#2BB6B4; --secondary-700:#0F766E;
+      --accent-300:#F49DB8; --accent-500:#E8467B; --accent-700:#A61E4D;
+      --bg:#FFF7F2; --surface:#FFFFFF; --surface-alt:#F5F7FA; --border:#E6E9EF;
+      --text:#1F2937; --text-2:#4B5563; --text-muted:#6B7280; --text-inverse:#FFFFFF;
+      --success:#2F9E44; --warning:#F59F00; --error:#D92D20; --info:#2563EB;
+
+      --radius-card:16px;
+      --radius-pill:9999px;
+      --shadow-card:0 4px 14px rgba(17,24,39,0.08);
+
+      --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px;
+
+      --font: "Inter","Nunito",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:var(--bg);
+      font-size:16px;
+      line-height:1.45;
+    }
+    .container{
+      max-width:1200px;
+      margin:0 auto;
+      padding:var(--s-5);
+      display:grid;
+      gap:var(--s-5);
+    }
+    header{
+      display:flex;
+      gap:var(--s-4);
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .title h1{
+      margin:0;
+      font-size:32px;
+      font-weight:600;
+      letter-spacing:-0.02em;
+    }
+    .title p{
+      margin:var(--s-2) 0 0;
+      color:var(--text-2);
+      max-width:75ch;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap:var(--s-5);
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius-card);
+      box-shadow:var(--shadow-card);
+      padding:var(--s-4);
+    }
+    .card h2{
+      margin:0 0 var(--s-3);
+      font-size:24px;
+      font-weight:600;
+    }
+    .muted{ color:var(--text-muted); }
+
+    .row{
+      display:flex;
+      gap:var(--s-3);
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .row + .row{ margin-top:var(--s-3); }
+
+    label{
+      font-size:14px;
+      color:var(--text-2);
+      display:flex;
+      gap:var(--s-2);
+      align-items:center;
+    }
+
+    input[type="range"]{ width:180px; }
+    input[type="color"]{
+      width:42px; height:34px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:0;
+      background:transparent;
+    }
+
+    .btn{
+      border:1px solid transparent;
+      border-radius:var(--radius-pill);
+      padding:10px 14px;
+      font-weight:600;
+      font-size:14px;
+      cursor:pointer;
+      transition: filter 180ms ease, box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:focus-visible{
+      outline:2px solid var(--secondary-500);
+      outline-offset:2px;
+    }
+    .btn-primary{
+      background:var(--primary-700);
+      color:var(--text-inverse);
+    }
+    .btn-primary:hover{ filter:brightness(0.95); }
+    .btn-ghost{
+      background:transparent;
+      border-color:var(--primary-300);
+      color:var(--primary-700);
+    }
+    .btn-ghost:hover{
+      background: rgba(249,201,122,0.24);
+      box-shadow:var(--shadow-card);
+    }
+    .btn-danger{
+      background:transparent;
+      border-color: rgba(217,45,32,0.35);
+      color: var(--error);
+    }
+    .btn-danger:hover{
+      background: rgba(217,45,32,0.08);
+      box-shadow:var(--shadow-card);
+    }
+
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 12px;
+      border-radius:var(--radius-pill);
+      background:var(--surface-alt);
+      border:1px solid var(--border);
+      color:var(--text-2);
+      font-size:14px;
+    }
+
+    .canvasWrap{
+      background:var(--surface-alt);
+      border:1px dashed var(--border);
+      border-radius:var(--radius-card);
+      padding:var(--s-3);
+    }
+    canvas{
+      width:100%;
+      height:auto;
+      display:block;
+      border-radius:12px;
+      background:#ffffff;
+      border:1px solid var(--border);
+      touch-action:none;
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:var(--s-3);
+    }
+    @media (max-width: 520px){
+      .filters{ grid-template-columns: 1fr; }
+      input[type="range"]{ width: 100%; }
+    }
+
+    .filterBtn{
+      text-align:left;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:var(--surface);
+      cursor:pointer;
+      transition: box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-height:64px;
+    }
+    .filterBtn:hover{
+      box-shadow:var(--shadow-card);
+      transform: translateY(-1px);
+      background: rgba(245,247,250,0.6);
+    }
+    .filterBtn:focus-visible{
+      outline:2px solid var(--secondary-500);
+      outline-offset:2px;
+    }
+    .filterName{
+      font-weight:600;
+      font-size:14px;
+      color:var(--text);
+    }
+    .filterHint{
+      font-size:13px;
+      color:var(--text-muted);
+    }
+
+    .note{
+      font-size:14px;
+      color:var(--text-2);
+      background: rgba(126,218,214,0.18);
+      border:1px solid rgba(43,182,180,0.25);
+      padding:12px 14px;
+      border-radius:14px;
+    }
+
+    .status{
+      font-size:14px;
+      color:var(--text-2);
+      display:flex;
+      justify-content:space-between;
+      gap:var(--s-3);
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <h1>Classroom Art Lab</h1>
+        <p>Draw anything, then tap one of the <strong>10 style filters</strong>. These are offline “movement-inspired” effects (fast + reliable for school devices).</p>
+      </div>
+      <div class="pill" aria-label="Quick tips">
+        Tip: Try thick lines • <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> Undo • <span class="kbd">C</span> Clear
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: DRAW -->
+      <section class="card">
+        <h2>1) Draw</h2>
+
+        <div class="row" role="group" aria-label="Drawing tools">
+          <button class="btn btn-primary" id="btnModePen" type="button">Pen</button>
+          <button class="btn btn-ghost" id="btnModeEraser" type="button">Eraser</button>
+          <button class="btn btn-ghost" id="btnUndo" type="button" title="Undo last step">Undo</button>
+          <button class="btn btn-danger" id="btnClear" type="button" title="Clear everything">Clear</button>
+          <button class="btn btn-ghost" id="btnSave" type="button">Save PNG</button>
+        </div>
+
+        <div class="row">
+          <label>
+            Brush size
+            <input id="brushSize" type="range" min="2" max="40" value="10" />
+            <span class="muted" id="brushSizeValue">10</span>
+          </label>
+
+          <label>
+            Color
+            <input id="brushColor" type="color" value="#1F2937" />
+          </label>
+
+          <span class="pill" id="modePill">Mode: Pen</span>
+        </div>
+
+        <div class="canvasWrap" style="margin-top: var(--s-4);">
+          <canvas id="drawCanvas" width="900" height="560" aria-label="Drawing canvas"></canvas>
+        </div>
+
+        <div class="status" style="margin-top: var(--s-3);">
+          <span class="muted" id="statusText">Draw with mouse or touch. Nothing is uploaded anywhere.</span>
+          <span class="muted">Shortcuts: <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> • <span class="kbd">C</span></span>
+        </div>
+      </section>
+
+      <!-- RIGHT: FILTERS -->
+      <aside class="card">
+        <h2>2) Choose a style</h2>
+        <p class="muted" style="margin-top:-6px;">Use <strong>Set Original Snapshot</strong> before you experiment. Then <strong>Original</strong> returns to that state.</p>
+
+        <div class="row">
+          <button class="btn btn-primary" id="btnSnapshot" type="button">Set Original Snapshot</button>
+          <button class="btn btn-ghost" id="btnOriginal" type="button">Original</button>
+        </div>
+
+        <div class="note" style="margin-top: var(--s-4);">
+          Speaking task idea: Students choose two styles and say:
+          <br><strong>“In ___ style, it looks more…”</strong> + adjective(s) + reason.
+        </div>
+
+        <div class="filters" style="margin-top: var(--s-4);" aria-label="Filter buttons">
+          <button class="filterBtn" data-filter="pointillism" type="button">
+            <span class="filterName">Pointillism</span>
+            <span class="filterHint">dots build the image</span>
+          </button>
+          <button class="filterBtn" data-filter="impressionism" type="button">
+            <span class="filterName">Impressionism</span>
+            <span class="filterHint">soft light + “brushy” feel</span>
+          </button>
+          <button class="filterBtn" data-filter="cubism" type="button">
+            <span class="filterName">Cubism</span>
+            <span class="filterHint">broken planes + bold edges</span>
+          </button>
+          <button class="filterBtn" data-filter="popart" type="button">
+            <span class="filterName">Pop Art</span>
+            <span class="filterHint">poster colours + comic dots</span>
+          </button>
+          <button class="filterBtn" data-filter="fauvism" type="button">
+            <span class="filterName">Fauvism</span>
+            <span class="filterHint">wild, vivid colours</span>
+          </button>
+          <button class="filterBtn" data-filter="expressionism" type="button">
+            <span class="filterName">Expressionism</span>
+            <span class="filterHint">strong contrast + intense lines</span>
+          </button>
+          <button class="filterBtn" data-filter="opart" type="button">
+            <span class="filterName">Op Art</span>
+            <span class="filterHint">optical patterns from edges</span>
+          </button>
+          <button class="filterBtn" data-filter="futurism" type="button">
+            <span class="filterName">Futurism</span>
+            <span class="filterHint">speed + motion trails</span>
+          </button>
+          <button class="filterBtn" data-filter="surreal" type="button">
+            <span class="filterName">Surreal Dream</span>
+            <span class="filterHint">glow + odd colour shift</span>
+          </button>
+          <button class="filterBtn" data-filter="collage" type="button">
+            <span class="filterName">Collage Cut-up</span>
+            <span class="filterHint">cut + rotate + reassemble</span>
+          </button>
+        </div>
+
+        <p class="muted" style="margin-top: var(--s-4); font-size:14px;">
+          Teacher note: These are movement-inspired effects (not “exact artist style transfer”), designed to be clear and talkable in class.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Canvas drawing (mouse + touch)
+    // -----------------------------
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const brushSize = document.getElementById('brushSize');
+    const brushSizeValue = document.getElementById('brushSizeValue');
+    const brushColor = document.getElementById('brushColor');
+    const modePill = document.getElementById('modePill');
+    const statusText = document.getElementById('statusText');
+
+    const btnModePen = document.getElementById('btnModePen');
+    const btnModeEraser = document.getElementById('btnModeEraser');
+    const btnUndo = document.getElementById('btnUndo');
+    const btnClear = document.getElementById('btnClear');
+    const btnSave = document.getElementById('btnSave');
+    const btnSnapshot = document.getElementById('btnSnapshot');
+    const btnOriginal = document.getElementById('btnOriginal');
+
+    let drawing = false;
+    let last = { x: 0, y: 0 };
+    let mode = 'pen';
+
+    const undoStack = [];
+    const MAX_UNDO = 25;
+
+    let originalSnapshot = null;
+
+    function setStatus(msg){ statusText.textContent = msg; }
+
+    function pushUndo(){
+      try{
+        const img = ctx.getImageData(0,0,canvas.width,canvas.height);
+        undoStack.push(img);
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        btnUndo.disabled = undoStack.length === 0;
+      }catch(e){ console.warn(e); }
+    }
+
+    function restoreImageData(img){ ctx.putImageData(img, 0, 0); }
+
+    function clearCanvas(){
+      ctx.save();
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.restore();
+    }
+
+    function setMode(next){
+      mode = next;
+      modePill.textContent = `Mode: ${mode === 'pen' ? 'Pen' : 'Eraser'}`;
+      btnModePen.className = 'btn ' + (mode === 'pen' ? 'btn-primary' : 'btn-ghost');
+      btnModeEraser.className = 'btn ' + (mode === 'eraser' ? 'btn-primary' : 'btn-ghost');
+    }
+
+    function getCanvasPoint(evt){
+      const rect = canvas.getBoundingClientRect();
+      const clientX = (evt.touches && evt.touches[0]) ? evt.touches[0].clientX : evt.clientX;
+      const clientY = (evt.touches && evt.touches[0]) ? evt.touches[0].clientY : evt.clientY;
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return { x:(clientX-rect.left)*scaleX, y:(clientY-rect.top)*scaleY };
+    }
+
+    function beginStroke(evt){
+      evt.preventDefault();
+      drawing = true;
+      pushUndo();
+      const p = getCanvasPoint(evt);
+      last = p;
+      drawLine(p.x, p.y, p.x, p.y);
+    }
+    function moveStroke(evt){
+      if(!drawing) return;
+      evt.preventDefault();
+      const p = getCanvasPoint(evt);
+      drawLine(last.x, last.y, p.x, p.y);
+      last = p;
+    }
+    function endStroke(evt){
+      if(!drawing) return;
+      evt.preventDefault();
+      drawing = false;
+    }
+
+    function drawLine(x1,y1,x2,y2){
+      const size = parseInt(brushSize.value, 10);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = size;
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = (mode === 'eraser') ? '#ffffff' : brushColor.value;
+
+      ctx.beginPath();
+      ctx.moveTo(x1,y1);
+      ctx.lineTo(x2,y2);
+      ctx.stroke();
+    }
+
+    // Init
+    clearCanvas();
+    setMode('pen');
+    btnUndo.disabled = true;
+    originalSnapshot = ctx.getImageData(0,0,canvas.width,canvas.height);
+
+    // Pointer events
+    canvas.addEventListener('mousedown', beginStroke);
+    canvas.addEventListener('mousemove', moveStroke);
+    window.addEventListener('mouseup', endStroke);
+
+    canvas.addEventListener('touchstart', beginStroke, { passive:false });
+    canvas.addEventListener('touchmove', moveStroke, { passive:false });
+    canvas.addEventListener('touchend', endStroke, { passive:false });
+    canvas.addEventListener('touchcancel', endStroke, { passive:false });
+
+    brushSize.addEventListener('input', () => brushSizeValue.textContent = brushSize.value);
+
+    btnUndo.addEventListener('click', () => {
+      if(!undoStack.length) return;
+      restoreImageData(undoStack.pop());
+      btnUndo.disabled = undoStack.length === 0;
+      setStatus('Undid the last step.');
+    });
+
+    btnClear.addEventListener('click', () => {
+      pushUndo();
+      clearCanvas();
+      setStatus('Canvas cleared.');
+    });
+
+    btnSave.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'classroom-art.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      setStatus('Saved a PNG image.');
+    });
+
+    btnModePen.addEventListener('click', () => setMode('pen'));
+    btnModeEraser.addEventListener('click', () => setMode('eraser'));
+
+    window.addEventListener('keydown', (e) => {
+      const key = e.key.toLowerCase();
+      if((e.ctrlKey || e.metaKey) && key === 'z'){ e.preventDefault(); btnUndo.click(); }
+      if(key === 'c'){ btnClear.click(); }
+    });
+
+    btnSnapshot.addEventListener('click', () => {
+      originalSnapshot = ctx.getImageData(0,0,canvas.width,canvas.height);
+      setStatus('Original snapshot set. Now experiment with styles.');
+    });
+
+    btnOriginal.addEventListener('click', () => {
+      if(!originalSnapshot) return;
+      pushUndo();
+      restoreImageData(originalSnapshot);
+      setStatus('Restored the original snapshot.');
+    });
+
+    // -----------------------------
+    // Filters (movement-inspired)
+    // -----------------------------
+    document.querySelectorAll('.filterBtn').forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+    });
+
+    function clamp(v){ return v < 0 ? 0 : (v > 255 ? 255 : v); }
+
+    function applyFilter(name){
+      setStatus('Applying style…');
+      pushUndo();
+
+      const img = ctx.getImageData(0,0,canvas.width,canvas.height);
+      const out = ctx.createImageData(img.width, img.height);
+
+      switch(name){
+        case 'pointillism': pointillism(img, out, 6); break;
+        case 'impressionism': impressionism(img, out); break;
+        case 'cubism': cubism(img, out); break;
+        case 'popart': popArt(img, out); break;
+        case 'fauvism': fauvism(img, out); break;
+        case 'expressionism': expressionism(img, out); break;
+        case 'opart': opArt(img, out); break;
+        case 'futurism': futurism(img, out); break;
+        case 'surreal': surrealDream(img, out); break;
+        case 'collage': collageCutup(img, out); break;
+        default: out.data.set(img.data);
+      }
+
+      ctx.putImageData(out, 0, 0);
+      setStatus('Style applied. Try another, or click “Original”.');
+    }
+
+    // ---- movement-inspired filters ----
+
+    function pointillism(img, out, step){
+      const w=img.width, h=img.height;
+      // start with white
+      for(let i=0;i<out.data.length;i+=4){
+        out.data[i]=255; out.data[i+1]=255; out.data[i+2]=255; out.data[i+3]=255;
+      }
+
+      const off = document.createElement('canvas');
+      off.width=w; off.height=h;
+      const ox = off.getContext('2d');
+      ox.fillStyle = '#fff';
+      ox.fillRect(0,0,w,h);
+
+      const d=img.data;
+      const maxR = 7;
+
+      for(let y=0;y<h;y+=step){
+        for(let x=0;x<w;x+=step){
+          const idx = (y*w+x)*4;
+          const r = d[idx], g=d[idx+1], b=d[idx+2];
+          const lum = (r+g+b)/3;
+          if(lum > 246) continue;
+
+          const rad = 2 + Math.random()*maxR;
+          ox.beginPath();
+          ox.arc(x + (Math.random()-0.5)*step, y + (Math.random()-0.5)*step, rad, 0, Math.PI*2);
+          ox.fillStyle = `rgb(${r},${g},${b})`;
+          ox.fill();
+        }
+      }
+
+      out.data.set(ox.getImageData(0,0,w,h).data);
+    }
+
+    function impressionism(img, out){
+      // Soft colours + “brushy” texture: blur + slight directional smear + gentle edge darken
+      const w=img.width, h=img.height;
+
+      const blurred = boxBlur(img, 4);
+      const smeared = directionalSmear(blurred, 10, 0.55); // horizontal-ish strokes
+      const edge = edgeMagnitude(img);
+
+      const d=smeared.data, o=out.data;
+      for(let i=0;i<d.length;i+=4){
+        const p=i/4;
+        const e = edge[p]/255;
+
+        let r=d[i], g=d[i+1], b=d[i+2];
+
+        // light + airy
+        r = clamp(r*1.03 + 6);
+        g = clamp(g*1.02 + 5);
+        b = clamp(b*1.01 + 6);
+
+        // slight edge darken for form
+        const factor = 1 - e*0.10;
+        o[i]=clamp(r*factor);
+        o[i+1]=clamp(g*factor);
+        o[i+2]=clamp(b*factor);
+        o[i+3]=255;
+      }
+    }
+
+    function cubism(img, out){
+      // Chunky planes + emphasized edges: mosaic + hard edges overlay
+      const w=img.width, h=img.height;
+
+      const planes = mosaicBlocksReturn(img, 14);
+      const edge = edgeMagnitude(img);
+
+      const d=planes.data, o=out.data;
+      for(let i=0;i<d.length;i+=4){
+        const p=i/4;
+        const e=edge[p];
+
+        let r=d[i], g=d[i+1], b=d[i+2];
+
+        // boost contrast a bit
+        r = clamp((r-128)*1.18+128);
+        g = clamp((g-128)*1.18+128);
+        b = clamp((b-128)*1.18+128);
+
+        // draw edges in darker ink
+        if(e > 90){
+          r = clamp(r*0.55);
+          g = clamp(g*0.55);
+          b = clamp(b*0.55);
+        }
+
+        o[i]=r; o[i+1]=g; o[i+2]=b; o[i+3]=255;
+      }
+    }
+
+    function popArt(img, out){
+      // Pop Art: posterize + halftone feel + bold outline
+      const w=img.width, h=img.height;
+      const poster = posterPopReturn(img, 5);
+      const edge = edgeMagnitude(img);
+      const d=poster.data, o=out.data;
+
+      for(let i=0;i<d.length;i+=4){
+        const p=i/4;
+        let r=d[i], g=d[i+1], b=d[i+2];
+
+        // comic outline
+        if(edge[p] > 105){
+          r = 20; g = 20; b = 20;
+        }
+
+        // light halftone-ish noise
+        if(Math.random() < 0.035){
+          const n = (Math.random()-0.5)*40;
+          r = clamp(r+n); g = clamp(g+n); b = clamp(b+n);
+        }
+
+        o[i]=r; o[i+1]=g; o[i+2]=b; o[i+3]=255;
+      }
+    }
+
+    function fauvism(img, out){
+      // Fauvism: vivid, “wild” palette remap + saturation boost
+      const d=img.data, o=out.data;
+      for(let i=0;i<d.length;i+=4){
+        let r=d[i], g=d[i+1], b=d[i+2];
+
+        // boost saturation by pushing away from gray
+        const avg = (r+g+b)/3;
+        r = clamp(avg + (r-avg)*1.55);
+        g = clamp(avg + (g-avg)*1.55);
+        b = clamp(avg + (b-avg)*1.55);
+
+        // playful hue-ish remap (simple channel rotation depending on brightness)
+        const lum = avg;
+        if(lum < 90){
+          // shadows: cooler
+          [r,g,b] = [b, r, g];
+        } else if(lum > 190){
+          // highlights: warmer
+          [r,g,b] = [r, b, g];
+          r = clamp(r + 18);
+        } else {
+          // midtones: strong colour
+          [r,g,b] = [g, b, r];
+        }
+
+        o[i]=r; o[i+1]=g; o[i+2]=b; o[i+3]=255;
+      }
+    }
+
+    function expressionism(img, out){
+      // Expressionism: high contrast + strong edges + slight roughness
+      const w=img.width, h=img.height;
+      const edge = edgeMagnitude(img);
+      const d=img.data, o=out.data;
+
+      for(let i=0;i<d.length;i+=4){
+        const p=i/4;
+        let r=d[i], g=d[i+1], b=d[i+2];
+
+        // contrast
+        r = clamp((r-128)*1.35+128);
+        g = clamp((g-128)*1.35+128);
+        b = clamp((b-128)*1.35+128);
+
+        // edge ink
+        if(edge[p] > 80){
+          r = clamp(r*0.70);
+          g = clamp(g*0.70);
+          b = clamp(b*0.70);
+        }
+
+        // rough grain
+        const n = (Math.random()-0.5)*18;
+        o[i]=clamp(r+n);
+        o[i+1]=clamp(g+n);
+        o[i+2]=clamp(b+n);
+        o[i+3]=255;
+      }
+    }
+
+    function opArt(img, out){
+      // Op Art: turn edges into repeating stripe patterns (keeps some colour)
+      const w=img.width, h=img.height;
+      const edge = edgeMagnitude(img);
+      const d=img.data, o=out.data;
+
+      for(let y=0;y<h;y++){
+        for(let x=0;x<w;x++){
+          const idx=(y*w+x)*4;
+          const p=y*w+x;
+
+          const e=edge[p]; // 0..255
+          const stripe = (Math.sin((x*0.12) + (y*0.06)) > 0) ? 1 : 0;
+
+          // if strong edge, push to black/white stripe
+          if(e > 75){
+            const v = stripe ? 245 : 20;
+            o[idx]=v; o[idx+1]=v; o[idx+2]=v; o[idx+3]=255;
+          } else {
+            // otherwise keep faint colour but flatten
+            const r=d[idx], g=d[idx+1], b=d[idx+2];
+            const avg=(r+g+b)/3;
+            const v = stripe ? clamp(avg+25) : clamp(avg-25);
+            o[idx]=v; o[idx+1]=v; o[idx+2]=v; o[idx+3]=255;
+          }
+        }
+      }
+    }
+
+    function futurism(img, out){
+      // Futurism: motion trails + speed lines
+      const w=img.width, h=img.height;
+
+      // motion blur-ish by smearing to the right
+      const smeared = directionalSmear(img, 18, 0.65);
+      out.data.set(smeared.data);
+
+      // draw speed lines on top using offscreen canvas
+      const off = document.createElement('canvas');
+      off.width=w; off.height=h;
+      const ox = off.getContext('2d');
+      ox.putImageData(out, 0, 0);
+
+      const lines = 55;
+      for(let i=0;i<lines;i++){
+        const y = Math.random()*h;
+        const x0 = Math.random()*w*0.6;
+        const len = 80 + Math.random()*260;
+
+        ox.beginPath();
+        ox.moveTo(x0, y);
+        ox.lineTo(Math.min(w, x0+len), y + (Math.random()-0.5)*6);
+        ox.lineWidth = 1 + Math.random()*3;
+        ox.strokeStyle = `rgba(0,0,0,${0.08 + Math.random()*0.12})`;
+        ox.stroke();
+      }
+
+      out.data.set(ox.getImageData(0,0,w,h).data);
+    }
+
+    function surrealDream(img, out){
+      // dreamlike: glow + gentle colour shift
+      const blurred = boxBlur(img, 4);
+      const edge = edgeMagnitude(img);
+      const d=blurred.data, o=out.data;
+
+      for(let i=0;i<d.length;i+=4){
+        const p=i/4;
+        const e=edge[p]/255;
+
+        let r=d[i], g=d[i+1], b=d[i+2];
+
+        // glow
+        const glow = 1 + e*0.55;
+        r = clamp(r*glow + 12);
+        g = clamp(g*glow + 6);
+        b = clamp(b*glow + 22);
+
+        // slight surreal shift
+        const shift = (Math.random()-0.5)*10;
+        o[i]=clamp(r + shift);
+        o[i+1]=clamp(g - shift);
+        o[i+2]=clamp(b + shift);
+        o[i+3]=255;
+      }
+    }
+
+    function collageCutup(img, out){
+      // Collage: cut into tiles, rotate/flip some, paste back with tiny gaps
+      const w=img.width, h=img.height;
+      const tile = 90;
+      const gap = 6;
+
+      // start white
+      for(let i=0;i<out.data.length;i+=4){
+        out.data[i]=255; out.data[i+1]=255; out.data[i+2]=255; out.data[i+3]=255;
+      }
+
+      const off = document.createElement('canvas');
+      off.width=w; off.height=h;
+      const ox = off.getContext('2d');
+
+      // paint base white
+      ox.fillStyle = '#fff';
+      ox.fillRect(0,0,w,h);
+
+      // source canvas for grabbing pieces
+      const srcC = document.createElement('canvas');
+      srcC.width=w; srcC.height=h;
+      const sx = srcC.getContext('2d');
+      sx.putImageData(img, 0, 0);
+
+      for(let y=0;y<h;y+=tile){
+        for(let x=0;x<w;x+=tile){
+          const tw = Math.min(tile, w-x);
+          const th = Math.min(tile, h-y);
+
+          const dx = x + gap/2;
+          const dy = y + gap/2;
+
+          ox.save();
+          // random tiny rotation + occasional flip
+          const cx = dx + tw/2;
+          const cy = dy + th/2;
+          ox.translate(cx, cy);
+          ox.rotate((Math.random()-0.5)*0.18);
+          const flip = Math.random() < 0.18 ? -1 : 1;
+          ox.scale(flip, 1);
+
+          ox.drawImage(srcC, x, y, tw, th, -tw/2, -th/2, tw-gap, th-gap);
+          ox.restore();
+        }
+      }
+
+      out.data.set(ox.getImageData(0,0,w,h).data);
+    }
+
+    // ---- base helpers / primitives ----
+
+    function posterPopReturn(img, levels){
+      const out = new ImageData(img.width, img.height);
+      const d = img.data, o = out.data;
+      const step = 255 / (levels - 1);
+      for(let i=0;i<d.length;i+=4){
+        let r=d[i], g=d[i+1], b=d[i+2];
+        r = clamp((r-128)*1.15+128);
+        g = clamp((g-128)*1.15+128);
+        b = clamp((b-128)*1.15+128);
+        o[i]   = clamp(Math.round(r/step)*step);
+        o[i+1] = clamp(Math.round(g/step)*step);
+        o[i+2] = clamp(Math.round(b/step)*step);
+        o[i+3] = 255;
+      }
+      return out;
+    }
+
+    function mosaicBlocksReturn(img, size){
+      const w=img.width, h=img.height;
+      const out = new ImageData(w,h);
+      const d=img.data, o=out.data;
+      for(let y=0;y<h;y+=size){
+        for(let x=0;x<w;x+=size){
+          let rs=0, gs=0, bs=0, n=0;
+          for(let yy=0; yy<size; yy++){
+            for(let xx=0; xx<size; xx++){
+              const px = x+xx, py=y+yy;
+              if(px>=w || py>=h) continue;
+              const idx = (py*w+px)*4;
+              rs+=d[idx]; gs+=d[idx+1]; bs+=d[idx+2];
+              n++;
+            }
+          }
+          const r = rs/n, g = gs/n, b = bs/n;
+          for(let yy=0; yy<size; yy++){
+            for(let xx=0; xx<size; xx++){
+              const px = x+xx, py=y+yy;
+              if(px>=w || py>=h) continue;
+              const idx = (py*w+px)*4;
+              o[idx]=r; o[idx+1]=g; o[idx+2]=b; o[idx+3]=255;
+            }
+          }
+        }
+      }
+      return out;
+    }
+
+    function boxBlur(img, radius){
+      const w=img.width, h=img.height;
+      const src=img.data;
+      const out = new ImageData(w,h);
+      const dst=out.data;
+
+      const tmp = new Uint8ClampedArray(src.length);
+
+      // horizontal
+      for(let y=0;y<h;y++){
+        for(let x=0;x<w;x++){
+          let rs=0,gs=0,bs=0,as=0,n=0;
+          for(let k=-radius;k<=radius;k++){
+            const xx = Math.min(w-1, Math.max(0, x+k));
+            const idx = (y*w+xx)*4;
+            rs+=src[idx]; gs+=src[idx+1]; bs+=src[idx+2]; as+=src[idx+3];
+            n++;
+          }
+          const idx2 = (y*w+x)*4;
+          tmp[idx2]=rs/n; tmp[idx2+1]=gs/n; tmp[idx2+2]=bs/n; tmp[idx2+3]=as/n;
+        }
+      }
+
+      // vertical
+      for(let y=0;y<h;y++){
+        for(let x=0;x<w;x++){
+          let rs=0,gs=0,bs=0,as=0,n=0;
+          for(let k=-radius;k<=radius;k++){
+            const yy = Math.min(h-1, Math.max(0, y+k));
+            const idx = (yy*w+x)*4;
+            rs+=tmp[idx]; gs+=tmp[idx+1]; bs+=tmp[idx+2]; as+=tmp[idx+3];
+            n++;
+          }
+          const idx2=(y*w+x)*4;
+          dst[idx2]=rs/n; dst[idx2+1]=gs/n; dst[idx2+2]=bs/n; dst[idx2+3]=as/n;
+        }
+      }
+      return out;
+    }
+
+    function directionalSmear(img, distance, strength){
+      // Smear horizontally to simulate brush strokes / motion
+      const w=img.width, h=img.height;
+      const out = new ImageData(w,h);
+      const d=img.data, o=out.data;
+
+      for(let y=0;y<h;y++){
+        for(let x=0;x<w;x++){
+          let rs=0,gs=0,bs=0,as=0, n=0;
+          for(let k=0;k<=distance;k++){
+            const xx = Math.min(w-1, x+k);
+            const idx = (y*w+xx)*4;
+            const weight = 1 - (k/distance)*strength; // more weight near start
+            rs += d[idx]*weight;
+            gs += d[idx+1]*weight;
+            bs += d[idx+2]*weight;
+            as += d[idx+3]*weight;
+            n += weight;
+          }
+          const dst=(y*w+x)*4;
+          o[dst]=rs/n; o[dst+1]=gs/n; o[dst+2]=bs/n; o[dst+3]=255;
+        }
+      }
+      return out;
+    }
+
+    function edgeMagnitude(img){
+      const w=img.width, h=img.height;
+      const d=img.data;
+      const gray = new Uint8ClampedArray(w*h);
+      for(let i=0, p=0;i<d.length;i+=4, p++){
+        gray[p] = (d[i]*0.299 + d[i+1]*0.587 + d[i+2]*0.114);
+      }
+
+      const out = new Uint8ClampedArray(w*h);
+      for(let y=1;y<h-1;y++){
+        for(let x=1;x<w-1;x++){
+          const i = y*w+x;
+          const gx =
+            -gray[i-w-1] + gray[i-w+1] +
+            -2*gray[i-1] + 2*gray[i+1] +
+            -gray[i+w-1] + gray[i+w+1];
+
+          const gy =
+            -gray[i-w-1] -2*gray[i-w] -gray[i-w+1] +
+             gray[i+w-1] +2*gray[i+w] + gray[i+w+1];
+
+          const mag = Math.sqrt(gx*gx + gy*gy);
+          out[i] = clamp(mag);
+        }
+      }
+      return out;
+    }
+  </script>
+</body>
+</html>
